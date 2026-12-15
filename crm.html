@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-KYI0ksi5/K5dwN2pAsYuLCJ+3vPdun83k1v8Cuqfp0g='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' blob: data:; connect-src 'self' data: blob: https://nominatim.openstreetmap.org; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-h2deoauYlx8O0l+uZgIyrhulmQ6Nn6CiojcWqB+hcJU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' blob: data:; connect-src 'self' data: blob: https://nominatim.openstreetmap.org; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MK Gestão</title>
@@ -192,6 +192,14 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 .wa-m.in{align-self:flex-start;background:var(--win)}.wa-m.out{align-self:flex-end;background:var(--wout)}
 .wa-m.f.in{border-top-left-radius:0}.wa-m.f.out{border-top-right-radius:0}
 .wa-m.f{margin-top:8px}
+.wa-m.cm{padding:3px 3px 6px}.wa-m.cm>span:not(.mt){display:block;padding:4px 6px 0}.wa-m.cm .mt{margin-right:5px}
+.wa-md{display:block;max-width:330px;border-radius:6px;overflow:hidden}.wa-md img,video.wa-md{display:block;width:100%;max-height:360px;object-fit:cover;border-radius:6px}
+.wa-fig{width:150px;height:150px;object-fit:contain;display:block}
+.wa-au{display:block;width:280px;max-width:100%;height:40px;margin:2px}
+.wa-doc{display:flex;gap:8px;align-items:center;background:rgba(11,20,26,.05);padding:10px 12px;border-radius:6px;color:inherit;text-decoration:none;min-width:220px}.wa-doc svg{width:20px;height:20px;flex:none}
+.wa-md.mut{padding:10px;font-size:13px}
+.wa-sis{text-transform:none;background:#ffeecd;color:#54656f;max-width:80%;text-align:center}
+.qr img{width:264px;height:264px;display:block;margin:auto;image-rendering:pixelated}.qr.ok{color:#0a7c4a}
 .wa-m .mt{float:right;margin:6px 0 -6px 10px;font-size:11px;color:var(--wmut);display:inline-flex;gap:3px;align-items:center;line-height:15px}
 .wa .mt svg{width:16px;height:11px;display:block}.wa .mt .lida{color:var(--wtk)}.wa-it .l2 .mt{float:none;margin:0 2px 0 0;vertical-align:-1px;display:inline-flex}
 .wa-ft{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--wh);min-height:62px}
@@ -386,7 +394,8 @@ if(!S||!S.users)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 save();
 let me=null;try{me=S.users.find(u=>u.id===sessionStorage.getItem(KEY+'-me'))||null}catch(e){}
-const st={waSel:null,waQ:'',waNl:false,mapF:'ativos',q:'',perdidos:false,finTab:'receber',finMes:mk(TODAY),estQ:'',estFalta:false,cliQ:''};
+const ZAP=location.port==='8787'&&!!window.EventSource;
+const st={zap:{conectado:false,numero:'',qr:null,evo:false,conversas:[],ativos:[]},waRasc:{},waSel:null,waQ:'',waNl:false,mapF:'ativos',q:'',perdidos:false,finTab:'receber',finMes:mk(TODAY),estQ:'',estFalta:false,cliQ:''};
 
 const cli=id=>S.clientes.find(c=>c.id===id)||{nome:'—'};
 const proj=id=>S.projetos.find(p=>p.id===id);
@@ -412,13 +421,38 @@ const modal=h=>{$('#box').innerHTML='<button class="btn g s x" data-a="close" ar
 const close=()=>$('#ov').classList.remove('on');
 let pend=null;const ask=(msg,fn,ok='Confirmar')=>{pend=fn;modal(`<h2>${msg}</h2><p class="mut">Você pode desfazer editando depois.</p><div class="acts"><button class="btn" data-a="close">Cancelar</button><button class="btn p" data-a="ok">${ok}</button></div>`)};
 
+/* WhatsApp local (Evolution) */
+function zapModal(){
+ const z=st.zap;let corpo;
+ if(!z.evo)corpo=`<div class="qr">O servidor do WhatsApp está desligado. Abra o Docker e rode <b>iniciar.ps1</b> na pasta zap-local.</div>`;
+ else if(z.conectado)corpo=`<div class="qr ok"><b>WhatsApp conectado</b><br>${esc(z.numero)}</div><p class="mut" style="margin-top:12px">Para uma conversa entrar no sistema, mande <b>/iniciar</b> nela (de qualquer um dos lados). <b>/parar</b> tira.</p><div class="acts"><button class="btn" data-a="zapSair">Desconectar</button><button class="btn p" data-a="close">Fechar</button></div>`;
+ else corpo=`<div class="qr">${z.qr?`<img src="${esc(z.qr)}" alt="QR code do WhatsApp">`:'Gerando o QR code…'}</div>
+  <ol class="passos"><li>No celular, abra o WhatsApp.</li><li>Toque em <b>Mais opções</b> (ou Configurações no iPhone) e depois em <b>Aparelhos conectados</b>.</li><li>Toque em <b>Conectar um aparelho</b> e aponte a câmera para o QR code.</li></ol><p class="mut" style="margin-top:10px">O QR code se renova sozinho a cada poucos segundos.</p>`;
+ const open=$('#ov').classList.contains('on')&&$('#zapqr');
+ const h=`<div id="zapqr"><h2>Conectar o WhatsApp</h2>${corpo}</div>`;
+ if(open)$('#zapqr').outerHTML=h;else modal(h);
+}
+if(ZAP){
+ let antes={};
+ const ligar=()=>{const es=new EventSource('/api/eventos');
+  es.onmessage=ev=>{const z=JSON.parse(ev.data);const velho=st.zap;st.zap=z;
+   z.conversas.forEach(c=>{const m=c.msgs[c.msgs.length-1];if(m&&m.de==='ele'&&m.st==='nova'&&antes[c.id]&&antes[c.id]!==m.id&&!(location.hash==='#atendimento'&&st.waSel===c.id))toast('Nova mensagem de '+(waConvs().find(x=>x.id===c.id)||c).nome);antes[c.id]=m&&m.id});
+   if(st.waSel&&z.conversas.some(c=>c.id===st.waSel&&c.msgs.some(m=>m.st==='nova'))&&location.hash==='#atendimento')zapPost('lida',{id:st.waSel}).catch(()=>{});
+   if($('#ov').classList.contains('on')&&$('#zapqr'))zapModal();
+   if(!me)return;
+   const nl=x=>x.conversas.filter(c=>c.msgs.some(m=>m.st==='nova')).length;if(location.hash==='#atendimento'||(nl(velho)!==nl(z)&&location.hash!=='#mapa')){const a=document.activeElement,foc=a&&a.id,pos=a&&a.selectionStart;render();if(foc){const n=$('#'+foc);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}}
+  };
+  es.onerror=()=>{st.zap={...st.zap,evo:false,conectado:false};es.close();setTimeout(ligar,4000)}};
+ ligar();
+}
+
 /* render */
 function render(){
  if(!me){renderLogin();return}
  const telas=PAP[me.papel].telas;
  let v=location.hash.slice(1);if(!telas.includes(v))v=telas[0];
  const r=VIEWS[v]();
- const cont={atendimento:(S.wa||[]).filter(c=>c.msgs.some(m=>m.st==='nova')).length,servicos:minhas().length,estoque:can('estoque')?S.estoque.filter(e=>e.qtd<=e.min).length:0,financeiro:V$()?S.fin.filter(f=>!f.pago&&f.venc<TODAY).length:0};
+ const cont={atendimento:waConvs().filter(c=>c.msgs.some(m=>m.st==='nova')).length,servicos:minhas().length,estoque:can('estoque')?S.estoque.filter(e=>e.qtd<=e.min).length:0,financeiro:V$()?S.fin.filter(f=>!f.pago&&f.venc<TODAY).length:0};
  $('#app').innerHTML=`<div class="shell"><aside class="side"><img class="logo" src="${BRAND.logoW}" alt="${esc(S.cfg.empresa)}">
  <nav>${telas.map(t=>`<a href="#${t}" class="${t===v?'on':''}">${icon(t)}<span>${NAV[t]}</span>${cont[t]?`<span class="ct">${cont[t]}</span>`:''}</a>`).join('')}</nav>
  <div class="who"><span class="av">${esc(ini(me.nome))}</span><div><b>${esc(me.nome)}</b>${me.nome!==PAP[me.papel].nome?`<small>${PAP[me.papel].nome}</small>`:''}</div><button data-a="sair">Sair</button></div></aside>
@@ -482,32 +516,43 @@ const TK={enviada:'<svg viewBox="0 0 12 11"><path d="M11.1.6 4.3 8.2 1.2 5.1" fi
 const wtick=m=>m.de!=='eu'?'':m.st==='enviada'?TK.enviada:`<span class="${m.st==='lida'?'lida':''}">${TK.dupla}</span>`;
 const ultima=c=>c.msgs[c.msgs.length-1];
 const WIC={busca:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',qr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3M21 14v7h-4M14 21v-3"/></svg>',volta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>',env:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 20.5 22 12 2.5 3.5l.1 6.6L16 12 2.6 13.9z"/></svg>',clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L10 17.8a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>'};
+const dig8=t=>String(t||'').replace(/\D/g,'').slice(-8);
+const waConvs=()=>ZAP?st.zap.conversas.map(c=>{const cl=dig8(c.tel).length===8&&S.clientes.find(x=>dig8(x.tel)===dig8(c.tel));return{...c,clienteId:cl?cl.id:null,nome:cl?cl.nome:c.nome}}):(S.wa||[]);
+const WTIPO={img:'Foto',fig:'Figurinha',audio:'Áudio',video:'Vídeo',doc:'Documento',local:'Localização',contato:'Contato'};
+const wprev=m=>m.de==='sis'?m.tx:(m.tx||WTIPO[m.tipo]||'');
+const wmidia=m=>{if(!m.tipo||m.tipo==='txt')return'';if(!m.url)return`<span class="wa-md mut">${m.falha?'Não deu para baixar ':'Baixando '}${(WTIPO[m.tipo]||'arquivo').toLowerCase()}…</span>`;const u=esc(m.url);
+ if(m.tipo==='img')return`<a href="${u}" target="_blank" rel="noopener" class="wa-md"><img src="${u}" alt="Foto" loading="lazy"></a>`;
+ if(m.tipo==='fig')return`<img class="wa-fig" src="${u}" alt="Figurinha">`;
+ if(m.tipo==='audio')return`<audio class="wa-au" controls preload="metadata" src="${u}"></audio>`;
+ if(m.tipo==='video')return`<video class="wa-md" controls preload="metadata" src="${u}"></video>`;
+ return`<a class="wa-doc" href="${u}" target="_blank" rel="noopener">${WIC.clip}<span>${esc(m.nome||WTIPO[m.tipo]||'Arquivo')}</span></a>`};
+const zapPost=(r,o)=>fetch('/api/'+r,{method:'POST',headers:{'content-type':'application/json','x-mk':'1'},body:JSON.stringify(o||{})}).then(async x=>{const j=await x.json().catch(()=>({}));if(!x.ok)throw new Error(j.erro||'Falhou');return j});
 VIEWS.atendimento=()=>{
- const cs=(S.wa||[]).slice().sort((a,b)=>ultima(b).t-ultima(a).t);
+ const cs=waConvs().slice().sort((a,b)=>ultima(b).t-ultima(a).t);
  const q=st.waQ.toLowerCase();
- const lista=cs.filter(c=>(!st.waNl||c.msgs.some(m=>m.st==='nova'))&&(!q||(c.nome+c.tel+c.msgs.map(m=>m.tx).join(' ')).toLowerCase().includes(q)));
+ const lista=cs.filter(c=>(!st.waNl||c.msgs.some(m=>m.st==='nova'))&&(!q||(c.nome+c.tel+c.msgs.map(m=>m.tx||'').join(' ')).toLowerCase().includes(q)));
  const c=cs.find(x=>x.id===st.waSel);
- const on=S.waCfg&&S.waCfg.conectado;
- const wit=x=>{const u=ultima(x),nl=x.msgs.filter(m=>m.st==='nova').length;return`<button class="wa-it ${x.id===st.waSel?'on':''} ${nl?'nl':''}" data-a="waAbrir" data-id="${x.id}"><span class="wa-av" style="background:${wcor(x)}">${esc(ini(x.nome))}</span><span class="tx"><span class="l1"><b>${esc(x.nome)}</b><small>${whora(u.t)}</small></span><span class="l2"><span>${u.de==='eu'?`<span class="mt">${wtick(u)}</span> `:''}${esc(u.tx)}</span>${nl?`<i class="wa-nl">${nl}</i>`:''}</span></span></button>`};
+ const on=ZAP?st.zap.conectado:S.waCfg&&S.waCfg.conectado;const num=ZAP?st.zap.numero:(S.waCfg?S.waCfg.numero:'');
+ const wit=x=>{const u=ultima(x),nl=x.msgs.filter(m=>m.st==='nova').length;return`<button class="wa-it ${x.id===st.waSel?'on':''} ${nl?'nl':''}" data-a="waAbrir" data-id="${x.id}"><span class="wa-av" style="background:${wcor(x)}">${esc(ini(x.nome))}</span><span class="tx"><span class="l1"><b>${esc(x.nome)}</b><small>${whora(u.t)}</small></span><span class="l2"><span>${u.de==='eu'?`<span class="mt">${wtick(u)}</span> `:''}${esc(wprev(u))}</span>${nl?`<i class="wa-nl">${nl}</i>`:''}</span></span></button>`};
  let conv='';
  if(c){const cl=c.clienteId?S.clientes.find(x=>x.id===c.clienteId):null;const pj=cl?S.projetos.filter(p=>p.clienteId===cl.id).sort((a,b)=>a.inicio<b.inicio?1:-1)[0]:null;
   let ult='',ant=null;
-  const bolhas=c.msgs.map(m=>{const dia=wdia(m.t);let h='';if(dia!==ult){h+=`<div class="wa-dt">${dia}</div>`;ult=dia;ant=null}const f=ant!==m.de;ant=m.de;return h+`<div class="wa-m ${m.de==='eu'?'out':'in'} ${f?'f':''}">${esc(m.tx)}<span class="mt">${hhmm(m.t)} ${wtick(m)}</span></div>`}).join('');
+  const bolhas=c.msgs.map(m=>{const dia=wdia(m.t);let h='';if(dia!==ult){h+=`<div class="wa-dt">${dia}</div>`;ult=dia;ant=null}if(m.de==='sis'){ant=null;return h+`<div class="wa-dt wa-sis">${esc(m.tx)}</div>`}const f=ant!==m.de;ant=m.de;const md=wmidia(m);return h+`<div class="wa-m ${m.de==='eu'?'out':'in'} ${f?'f':''} ${md?'cm':''}">${md}${m.tx?`<span>${esc(m.tx)}</span>`:''}<span class="mt">${hhmm(m.t)} ${wtick(m)}</span></div>`}).join('');
   conv=`<div class="wa-hd"><button class="wa-ic wa-bk" data-a="waVoltar" aria-label="Voltar">${WIC.volta}</button><span class="wa-av" style="background:${wcor(c)}">${esc(ini(c.nome))}</span><div class="sp"><b>${esc(c.nome)}</b><small>${esc(c.tel)}${pj?` · ${esc(pj.codigo)} · ${ENOME[pj.etapa]}`:cl?' · cliente':''}</small></div>${pj?`<button class="btn s" data-a="proj" data-id="${pj.id}">Ver projeto</button>`:''}</div>
   ${cl?'':`<div class="wa-new" style="margin-top:8px">Esse número ainda não é cliente no sistema.<button class="btn s w" data-a="waCli" data-id="${c.id}">Cadastrar como cliente</button></div>`}
   <div class="wa-b" id="wab">${bolhas}</div>
-  <form class="wa-ft" data-f="wa" data-id="${c.id}"><button type="button" class="wa-ic" data-a="waAnexo" aria-label="Anexar">${WIC.clip}</button><input name="tx" autocomplete="off" placeholder="Digite uma mensagem" aria-label="Mensagem"><button class="wa-ic" aria-label="Enviar" style="color:var(--wmut)">${WIC.env}</button></form>`}
+  <form class="wa-ft" data-f="wa" data-id="${c.id}"><button type="button" class="wa-ic" data-a="waAnexo" aria-label="Anexar">${WIC.clip}</button><input name="tx" id="wtx" autocomplete="off" placeholder="Digite uma mensagem" aria-label="Mensagem" value="${esc(st.waRasc[c.id]||'')}"><button class="wa-ic" aria-label="Enviar" style="color:var(--wmut)">${WIC.env}</button></form>`}
  else conv=`<div class="wa-vz"><div>${icon('atendimento').replace('<svg','<svg style="width:72px;height:72px;color:var(--wgr)"')}<h2>Atendimento MK</h2><p>Todas as conversas do WhatsApp da marcenaria aparecem aqui, junto com o projeto de cada cliente. Escolha uma conversa ao lado.</p></div></div>`;
- return{t:'Atendimento',tools:`<span class="wa-st ${on?'':'off'}"><i></i>${on?'WhatsApp conectado · '+esc(S.waCfg.numero):'WhatsApp desconectado'}</span><button class="btn s" data-a="waQR">${on?'Trocar número':'Conectar WhatsApp'}</button>`,h:`
+ return{t:'Atendimento',tools:`<span class="wa-st ${on?'':'off'}"><i></i>${on?'WhatsApp conectado'+(num?' · '+esc(num):''):ZAP&&!st.zap.evo?'Servidor do WhatsApp desligado':'WhatsApp desconectado'}</span><button class="btn s" data-a="waQR">${on?'Trocar número':'Conectar WhatsApp'}</button>`,h:`
  <div class="wa ${c?'sel':''}">
-  <aside class="wa-l"><div class="wa-hd"><span class="wa-av" style="background:#0f0e0d">MK</span><div class="sp"><b>Conversas</b><small>${esc(S.waCfg?S.waCfg.numero:'')}</small></div><button class="wa-ic" data-a="waQR" aria-label="QR code">${WIC.qr}</button></div>
+  <aside class="wa-l"><div class="wa-hd"><span class="wa-av" style="background:#0f0e0d">MK</span><div class="sp"><b>Conversas</b><small>${esc(num)}</small></div><button class="wa-ic" data-a="waQR" aria-label="QR code">${WIC.qr}</button></div>
    <div class="wa-bs"><input type="search" id="wq" placeholder="Pesquisar ou começar uma nova conversa" value="${esc(st.waQ)}" aria-label="Pesquisar conversa"></div>
    <div class="wa-fl"><button class="${st.waNl?'':'on'}" data-a="waFil" data-id="">Tudo</button><button class="${st.waNl?'on':''}" data-a="waFil" data-id="1">Não lidas</button></div>
    <div class="wa-ls">${lista.map(wit).join('')||'<p class="empty">Nenhuma conversa encontrada</p>'}</div></aside>
   <section class="wa-c">${conv}</section>
  </div>
- <p class="demo" style="margin-top:10px">Demonstração: as conversas são de exemplo e a mensagem enviada daqui ainda não sai para o WhatsApp. Funciona de verdade quando o servidor de conexão estiver ligado.</p>`,
- after:()=>{const b=$('#wab');if(b)b.scrollTop=b.scrollHeight}};
+ ${ZAP?`<p class="demo" style="margin-top:10px">Teste local ligado ao WhatsApp. Só entram as conversas em que alguém mandou <b>/iniciar</b>, e só mensagens novas. <b>/parar</b> tira a conversa do sistema.</p>`:`<p class="demo" style="margin-top:10px">Demonstração: as conversas são de exemplo e a mensagem enviada daqui ainda não sai para o WhatsApp. Funciona de verdade quando o servidor de conexão estiver ligado.</p>`}`,
+ after:()=>{const b=$('#wab');if(b){b.scrollTop=b.scrollHeight;b.querySelectorAll('img,video').forEach(x=>x.addEventListener('load',()=>{b.scrollTop=b.scrollHeight},{once:true}))}}};
 };
 
 /* MAPA */
@@ -819,15 +864,16 @@ const A={
  quick:id=>{const u=S.users.find(x=>x.login===id&&x.ativo);if(u){me=u;try{sessionStorage.setItem(KEY+'-me',u.id)}catch(e){}location.hash='';render()}else toast('Esse acesso está bloqueado')},
  sair:()=>{me=null;try{sessionStorage.removeItem(KEY+'-me')}catch(e){}render()},
  go:id=>{location.hash=id},
- waAbrir:id=>{st.waSel=id;const c=S.wa.find(x=>x.id===id);c.msgs.forEach(m=>{if(m.st==='nova')m.st='lida'});save();render();const i=$('.wa-ft input');if(i&&innerWidth>900)i.focus()},
+ waAbrir:id=>{st.waSel=id;if(ZAP){zapPost('lida',{id}).catch(()=>{})}else{const c=S.wa.find(x=>x.id===id);c.msgs.forEach(m=>{if(m.st==='nova')m.st='lida'});save()}render();const i=$('.wa-ft input');if(i&&innerWidth>900)i.focus()},
  waVoltar:()=>{st.waSel=null;render()},
  waFil:id=>{st.waNl=!!id;render()},
- waAnexo:()=>toast('Envio de foto e arquivo entra junto com a conexão real'),
- waQR:()=>modal(`<h2>Conectar o WhatsApp da marcenaria</h2><p class="mut">A conexão é feita uma vez, pelo celular que tem o WhatsApp da MK.</p>
+ waAnexo:()=>toast(ZAP?'Neste teste o sistema recebe fotos e áudios. Enviar arquivo vem na próxima etapa':'Envio de foto e arquivo entra junto com a conexão real'),
+ waQR:()=>{if(ZAP){zapModal();if(!st.zap.conectado)zapPost('conectar').catch(e=>{toast(e.message);zapModal()});return}modal(`<h2>Conectar o WhatsApp da marcenaria</h2><p class="mut">A conexão é feita uma vez, pelo celular que tem o WhatsApp da MK.</p>
   <div class="qr">O QR code aparece aqui quando o servidor de conexão estiver ligado.</div>
   <ol class="passos"><li>No celular, abra o WhatsApp da marcenaria.</li><li>Toque em <b>Mais opções</b> (ou Configurações no iPhone) e depois em <b>Aparelhos conectados</b>.</li><li>Toque em <b>Conectar um aparelho</b> e aponte a câmera para o QR code desta tela.</li></ol>
-  <p class="mut" style="margin-top:14px">Depois disso, as mensagens chegam aqui sozinhas e quem responder pelo sistema fala com o cliente pelo mesmo número.</p><div class="acts"><button class="btn p" data-a="close">Entendi</button></div>`),
- waCli:id=>{const c=S.wa.find(x=>x.id===id);const cid='c'+uid();S.clientes.push({id:cid,nome:c.nome,tel:c.tel,cidade:'',origem:'WhatsApp',obs:'',criado:TODAY});c.clienteId=cid;save();render();toast(c.nome+' cadastrada nos clientes')},
+  <p class="mut" style="margin-top:14px">Depois disso, as mensagens chegam aqui sozinhas e quem responder pelo sistema fala com o cliente pelo mesmo número.</p><div class="acts"><button class="btn p" data-a="close">Entendi</button></div>`)},
+ zapSair:()=>ask('Desconectar o WhatsApp deste sistema?',()=>zapPost('desconectar').then(()=>{toast('WhatsApp desconectado');$('#ov').classList.remove('on')}),'Desconectar'),
+ waCli:id=>{const c=waConvs().find(x=>x.id===id);const cid='c'+uid();S.clientes.push({id:cid,nome:c.nome,tel:c.tel,cidade:'',origem:'WhatsApp',obs:'',criado:TODAY});if(!ZAP)c.clienteId=cid;save();render();toast(c.nome+' agora é cliente')},
  mapF:id=>{st.mapF=id;render()},
  geo:async id=>{const p=proj(id);toast('Procurando o endereço...');const ok=await geocodar(p);if(ok){render();toast('Endereço marcado no mapa')}else toast('Não achei esse endereço. Confira a rua e a cidade no projeto')},
 
@@ -882,7 +928,7 @@ const F={
  func:(fd,f)=>{const d={nome:fd.get('nome'),funcao:fd.get('funcao'),valorHora:+fd.get('valorHora'),tel:fd.get('tel'),ativo:!!fd.get('ativo')};if(f.dataset.id)Object.assign(func(f.dataset.id),d);else S.func.push({id:'f'+uid(),...d});save();close();render()},
  manual:fd=>{const[y,m,d]=fd.get('dia').split('-').map(Number),[h1,m1]=fd.get('ini').split(':').map(Number),[h2,m2]=fd.get('fim').split(':').map(Number);const a=new Date(y,m-1,d,h1,m1).getTime(),b=new Date(y,m-1,d,h2,m2).getTime();if(b<=a){toast('A saída precisa ser depois da entrada');return}S.horas.push({id:uid(),funcId:fd.get('funcId'),projetoId:fd.get('projetoId'),inicio:a,fim:b});save();close();render();toast('Horas lançadas')},
  user:async(fd,f)=>{const login=String(fd.get('login')).trim().toLowerCase();if(S.users.some(u=>u.login===login&&u.id!==f.dataset.id)){toast('Já existe alguém com esse usuário');return}const d={nome:fd.get('nome'),login,papel:fd.get('papel'),funcId:fd.get('funcId')||null,ativo:!!fd.get('ativo')};const id=f.dataset.id||'u'+uid();if(fd.get('senha'))d.h=await hashSenha(id,String(fd.get('senha')).trim());if(f.dataset.id){const u=S.users.find(x=>x.id===f.dataset.id);if(u.id===me.id&&(!d.ativo||d.papel!==me.papel)){toast('Você não pode tirar o seu próprio acesso');return}Object.assign(u,d)}else S.users.push({id,...d});save();close();render();toast('Acesso salvo')},
- wa:(fd,f)=>{const tx=String(fd.get('tx')||'').trim();if(!tx)return;const c=S.wa.find(x=>x.id===f.dataset.id);c.msgs.push({de:'eu',tx,t:Date.now(),st:'enviada'});save();render();const i=$('.wa-ft input');if(i)i.focus()},
+ wa:(fd,f)=>{const tx=String(fd.get('tx')||'').trim();if(!tx)return;if(ZAP){const id=f.dataset.id;delete st.waRasc[id];const i=$('#wtx');if(i)i.value='';zapPost('enviar',{id,tx}).catch(e=>{st.waRasc[id]=tx;toast(e.message);render()});return}const c=S.wa.find(x=>x.id===f.dataset.id);c.msgs.push({de:'eu',tx,t:Date.now(),st:'enviada'});save();render();const i=$('.wa-ft input');if(i)i.focus()},
  cfg:fd=>{S.cfg.empresa=fd.get('empresa');S.cfg.teto=+fd.get('teto')||S.cfg.teto;save();render();toast('Configurações salvas')}
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;if(t.tagName==='INPUT'&&t.type==='checkbox'){A[t.dataset.a](t.dataset.id,t,e);return}e.preventDefault();A[t.dataset.a]&&A[t.dataset.a](t.dataset.id,t,e)});
@@ -891,6 +937,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;F[f.d
 const enviar=f=>{if(!f.reportValidity())return;F[f.dataset.f]&&F[f.dataset.f](new FormData(f),f)};
 document.addEventListener('click',e=>{const b=e.target.closest('form[data-f] button');if(!b||b.type!=='submit'||b.dataset.a)return;e.preventDefault();e.stopImmediatePropagation();enviar(b.form)},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const i=e.target;if(i.tagName!=='INPUT'||['checkbox','radio','file','button','submit'].includes(i.type))return;const f=i.closest('form[data-f]');if(!f)return;e.preventDefault();enviar(f)});
+document.addEventListener('input',e=>{if(e.target.id==='wtx'&&st.waSel){st.waRasc[st.waSel]=e.target.value;return}});
 document.addEventListener('input',e=>{const id=e.target.id;if(id==='pq'||id==='cq'||id==='eq'||id==='wq'){const k={pq:'q',cq:'cliQ',eq:'estQ',wq:'waQ'}[id];st[k]=e.target.value;const pos=e.target.selectionStart;render();const n=$('#'+id);n.focus();n.setSelectionRange(pos,pos)}});
 document.addEventListener('change',async e=>{if(e.target.id==='fm'&&e.target.value){st.finMes=e.target.value;render();return}
  const up=e.target.dataset&&e.target.dataset.up;if(!up||!e.target.files.length)return;
