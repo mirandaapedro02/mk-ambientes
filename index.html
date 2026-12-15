@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pEWmgcZs5vjVhBL/jfIWKFjLP2mnEa9nxF5WZNEFhtk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MK Ambientes Planejados</title>
-<meta name="claude:search" content="Site de apresentação de uma marcenaria de móveis planejados sob medida em Hortolândia, com uma frase de fé do dono, fotos reais de cozinhas, closets, salas e banheiros. Mostra os ambientes, como funciona do orçamento à montagem e um botão de orçamento pelo WhatsApp. Visual preto e branco com madeira, estilo landing page de estúdio de interiores, com acesso ao sistema da equipe.">
+<meta name="claude:search" content="Site de apresentação de uma marcenaria de móveis planejados sob medida em Hortolândia, com uma frase de fé do dono, fotos reais de cozinhas, closets, salas e banheiros. Mostra os ambientes, como funciona do orçamento à montagem e um botão de orçamento pelo WhatsApp. Visual preto e branco com madeira, estilo landing page de estúdio de interiores.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -20,7 +20,7 @@ p{margin:0}
 a{color:inherit}
 img{display:block;max-width:100%}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid currentColor;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:4px;font-weight:600;text-decoration:none;border:1px solid currentColor;white-space:nowrap}
 .btn.w{background:#8a5a2f;border-color:#8a5a2f;color:#fff}.btn.w:hover{background:#74491f;border-color:#74491f}
 .btn.k{background:#111;border-color:#111;color:#fff}
 .btn svg{width:20px;height:20px}
@@ -32,7 +32,6 @@ header img{height:44px;width:auto}
 header nav{display:flex;align-items:center;gap:26px;font-size:15px;color:#fff}
 header nav a{text-decoration:none}
 header nav .btn{min-height:42px;padding:0 18px}
-header .eq{opacity:.85}
 header.solid{background:rgba(12,11,10,.92);backdrop-filter:blur(8px)}
 /* hero */
 .hero{position:relative;min-height:min(100svh,880px);display:flex;align-items:flex-end;color:#fff;background:#111 url(img/ripado-led.jpg) center 40%/cover}
@@ -46,15 +45,15 @@ header.solid{background:rgba(12,11,10,.92);backdrop-filter:blur(8px)}
 .loc{margin-top:36px;font-size:14px;color:#cfc6ba;display:flex;gap:8px;align-items:center}
 /* faixa */
 .strip{background:#111;color:#fff;padding:34px 0}
-.strip .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
-.strip b{font-family:"Playfair Display",Georgia,serif;font-size:24px;display:block}
-.strip span{color:#b9b0a4;font-size:15px}
+.strip .wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 26px}
+.strip span{color:#b9b0a4;font-size:15px;flex-basis:100%}
+.strip b{font:600 clamp(19px,2vw,24px)/1.2 "Playfair Display",Georgia,serif}
 section{padding:clamp(64px,10vw,120px) 0}
 .lead{color:var(--mut);max-width:58ch;margin-top:16px;font-size:18px}
 .hd{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
 /* ambientes */
 .amb{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
-.amb a{position:relative;border-radius:18px;overflow:hidden;text-decoration:none;color:#fff;min-height:300px;display:flex;align-items:flex-end;background:#222}
+.amb a{position:relative;border-radius:4px;overflow:hidden;text-decoration:none;color:#fff;min-height:300px;display:flex;align-items:flex-end;background:#222}
 .amb a img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
 .amb a:hover img{transform:scale(1.04)}
 .amb a::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent 55%)}
@@ -67,11 +66,10 @@ section{padding:clamp(64px,10vw,120px) 0}
 .sobre{background:var(--soft)}
 .sobre .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
 .sobre .pics{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.sobre .pics img{border-radius:18px;width:100%;height:100%;object-fit:cover;aspect-ratio:3/4}
+.sobre .pics img{border-radius:4px;width:100%;height:100%;object-fit:cover;aspect-ratio:3/4}
 .sobre .pics img:nth-child(2){margin-top:48px}
-.sobre ul{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:16px}
-.sobre li{display:flex;gap:14px}
-.sobre li i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:600}
+.sobre ul{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:0}
+.sobre li{padding:14px 0;border-top:1px solid var(--line)}
 .sobre li b{display:block}
 .sobre li span{color:var(--mut);font-size:16px}
 /* propósito */
@@ -91,10 +89,10 @@ section{padding:clamp(64px,10vw,120px) 0}
 /* galeria */
 .gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
 .gal figure{margin:0;flex:0 0 min(78vw,340px);scroll-snap-align:start}
-.gal img{border-radius:16px;aspect-ratio:3/4;object-fit:cover;width:100%}
+.gal img{border-radius:4px;aspect-ratio:3/4;object-fit:cover;width:100%}
 .gal figcaption{font-size:15px;color:var(--mut);margin-top:10px}
 .galnav{display:flex;gap:8px}
-.galnav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:20px}
+.galnav button{width:48px;height:48px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:20px}
 /* cta */
 .cta{background:#111 url(img/cristaleira.jpg) center/cover;color:#fff;position:relative;text-align:center}
 .cta::before{content:"";position:absolute;inset:0;background:rgba(10,9,8,.78)}
@@ -113,6 +111,7 @@ footer a:hover{color:#fff}
  header nav .hide{display:none}
  .amb a{grid-column:span 12!important;min-height:260px!important}
  .sobre .wrap{grid-template-columns:1fr}
+ .sobre .pics img{height:auto}.sobre .pics img:nth-child(2){margin-top:28px}.sobre .pics{margin-bottom:8px}
  .steps{grid-template-columns:1fr}
  .steps div,.steps div+div{padding:20px 0;border-left:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:12px}
  .steps b{grid-row:span 2;font-size:36px}.steps h3{margin:0 0 4px}
@@ -123,26 +122,24 @@ footer a:hover{color:#fff}
 <body>
 <header id="hd"><div class="wrap">
  <a href="#topo" aria-label="Início"><img src="img/logo-branca.png" alt="MK Ambientes Planejados"></a>
- <nav><a class="hide" href="#ambientes">Ambientes</a><a class="hide" href="#como">Como funciona</a><a class="hide" href="#projetos">Projetos</a><a class="eq" href="crm.html">Acesso da equipe</a><a class="btn w" href="https://wa.me/5519999507538?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20um%20or%C3%A7amento" target="_blank" rel="noopener">Orçamento</a></nav>
+ <nav><a class="hide" href="#ambientes">Ambientes</a><a class="hide" href="#como">Como funciona</a><a class="hide" href="#projetos">Trabalhos</a><a class="btn w" href="https://wa.me/5519999507538?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20um%20or%C3%A7amento" target="_blank" rel="noopener">Orçamento</a></nav>
 </div></header>
 
 <main id="topo">
 <div class="hero"><div class="wrap">
  <h1>Móveis planejados <em>sob medida</em></h1>
- <p>Cozinhas, closets, salas e banheiros feitos para o seu espaço. Qualidade e preço acessível, em Hortolândia e região.</p>
- <div class="acts"><a class="btn w" href="https://wa.me/5519999507538?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20um%20or%C3%A7amento" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.2.6.4.1.1.1.7-.1 1.3z"/></svg>Pedir orçamento no WhatsApp</a><a class="btn o" href="#projetos">Ver projetos</a></div>
+ <p>Cozinha, closet, sala, banheiro e lavanderia, feitos na medida da sua casa. Qualidade e preço acessível, aqui em Hortolândia.</p>
+ <div class="acts"><a class="btn w" href="https://wa.me/5519999507538?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20um%20or%C3%A7amento" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.2.6.4.1.1.1.7-.1 1.3z"/></svg>Pedir orçamento no WhatsApp</a><a class="btn o" href="#projetos">Ver trabalhos</a></div>
  <div class="loc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Av. Marcus Matiussi Curcio de Souza, 803 · Parque Bella Ville · Hortolândia</div>
 </div></div>
 
 <div class="strip"><div class="wrap">
- <div><b>Sob medida</b><span>cada móvel desenhado para o seu espaço</span></div>
- <div><b>MDF de qualidade</b><span>acabamentos em madeira, liso e texturizado</span></div>
- <div><b>Do projeto à montagem</b><span>a mesma equipe cuida de tudo</span></div>
- <div><b>Orçamento no WhatsApp</b><span>(19) 99950-7538</span></div>
+ <span>Alguns acabamentos dos nossos últimos trabalhos</span>
+ <b>Freijó</b><b>Peroba rosa</b><b>Jequitibá</b><b>Cinza urbano</b><b>Cinza supremo</b><b>Cinza sagrado</b><b>Verde mar</b><b>Preto TX</b><b>Branco TX</b>
 </div></div>
 
 <section id="ambientes"><div class="wrap">
- <div class="hd"><div><h2>Para cada ambiente da casa</h2><p class="lead">Do armário da lavanderia ao closet completo. Também fazemos móveis para comércio, como balcões e expositores.</p></div></div>
+ <div class="hd"><div><h2>O que a gente faz</h2><p class="lead">Do armário da lavanderia ao closet completo. Também fazemos móvel para comércio, como o balcão ripado de uma sorveteria.</p></div></div>
  <div class="amb">
   <a class="a1" href="#projetos"><img src="img/cozinha-madeira.jpg" alt="Cozinha planejada com armários em madeira e LED" loading="lazy"><div><h3>Cozinhas</h3><small>armários, torre quente, despensa e área gourmet</small></div></a>
   <a class="a2" href="#projetos"><img src="img/closet.jpg" alt="Closet branco com iluminação de LED" loading="lazy"><div><h3>Closets e guarda-roupas</h3><small>com portas de correr, gaveteiros e LED</small></div></a>
@@ -155,12 +152,12 @@ footer a:hover{color:#fff}
 <section class="sobre"><div class="wrap">
  <div class="pics"><img src="img/gourmet.jpg" alt="Área gourmet com prateleiras e armários em madeira" loading="lazy"><img src="img/cristaleira.jpg" alt="Cristaleira com portas de vidro e LED" loading="lazy"></div>
  <div>
-  <h2>Feito na nossa marcenaria, montado por nós</h2>
-  <p class="lead">A MK Ambientes Planejados fabrica e monta móveis sob medida em Hortolândia. O projeto, o corte, o acabamento e a montagem passam pela mesma equipe, e é por isso que o móvel chega do jeito que foi combinado.</p>
+  <h2>Feito na nossa marcenaria, montado pela nossa equipe</h2>
+  <p class="lead">A MK fabrica e monta móveis planejados no Parque Bella Ville, em Hortolândia. O móvel é cortado, fitado e montado por quem trabalha aqui com a gente.</p>
   <ul>
-   <li><i>✓</i><div><b>Medida certa</b><span>tiramos as medidas no local antes de produzir</span></div></li>
-   <li><i>✓</i><div><b>Acabamento que você escolhe</b><span>branco, preto e cinza texturizados, freijó, peroba rosa e outros padrões de MDF</span></div></li>
-   <li><i>✓</i><div><b>Detalhes que fazem diferença</b><span>LED embutido, puxador perfil, corrediça telescópica, ripados</span></div></li>
+   <li><b>Medida no local</b><span>a gente vai até a sua casa medir antes de produzir</span></li>
+   <li><b>Você escolhe o acabamento</b><span>MDF liso, texturizado ou amadeirado</span></li>
+   <li><b>Detalhe de acabamento</b><span>LED embutido, puxador perfil, corrediça telescópica e ripado</span></li>
   </ul>
  </div>
 </div></section>
@@ -169,29 +166,28 @@ footer a:hover{color:#fff}
  <div class="ln"></div>
  <blockquote>“A marcenaria não é minha, mas é <span>do Senhor</span>. Eu apenas administro.”</blockquote>
  <cite>Maxwel, MK Ambientes Planejados</cite>
- <p>É com esse cuidado que cada projeto é feito, do primeiro contato à montagem na sua casa.</p>
 </div></section>
 
 <section id="como"><div class="wrap">
- <div class="hd"><div><h2>Como funciona</h2><p class="lead">Do primeiro contato à montagem, você sabe sempre em que etapa está o seu móvel.</p></div></div>
+ <div class="hd"><div><h2>Como funciona</h2><p class="lead">Do primeiro contato até o móvel montado na sua casa.</p></div></div>
  <div class="steps">
-  <div><b>1</b><h3>Conversa</h3><p>Você manda pelo WhatsApp o que precisa, com fotos e medidas aproximadas.</p></div>
-  <div><b>2</b><h3>Medição</h3><p>Vamos até o local para medir e entender o espaço.</p></div>
-  <div><b>3</b><h3>Projeto e orçamento</h3><p>Você vê o projeto, escolhe os acabamentos e aprova.</p></div>
-  <div><b>4</b><h3>Produção</h3><p>Corte, fitagem e usinagem na nossa marcenaria.</p></div>
-  <div><b>5</b><h3>Montagem</h3><p>Nossa equipe monta, regula e entrega tudo limpo.</p></div>
+  <div><b>1</b><h3>Conversa</h3><p>Você manda no WhatsApp o que quer fazer, com foto do lugar e a medida aproximada.</p></div>
+  <div><b>2</b><h3>Medição</h3><p>A gente vai até aí tirar as medidas certinhas.</p></div>
+  <div><b>3</b><h3>Projeto e orçamento</h3><p>Você vê o projeto, escolhe o acabamento e fecha o valor.</p></div>
+  <div><b>4</b><h3>Produção</h3><p>O móvel é cortado, fitado e furado aqui na marcenaria.</p></div>
+  <div><b>5</b><h3>Montagem</h3><p>A equipe monta, regula as portas e entrega tudo limpo.</p></div>
  </div>
 </div></section>
 
 <section id="projetos" style="background:var(--soft)"><div class="wrap">
- <div class="hd"><div><h2>Projetos entregues</h2><p class="lead">Alguns trabalhos recentes. Tem muito mais no Instagram <a href="https://www.instagram.com/planejados.mk/" target="_blank" rel="noopener">@planejados.mk</a>.</p></div><div class="galnav"><button id="prev" aria-label="Anterior">←</button><button id="next" aria-label="Próximo">→</button></div></div>
+ <div class="hd"><div><h2>Trabalhos entregues</h2><p class="lead">Alguns dos últimos. Tem mais no Instagram <a href="https://www.instagram.com/planejados.mk/" target="_blank" rel="noopener">@planejados.mk</a>.</p></div><div class="galnav"><button id="prev" aria-label="Anterior">←</button><button id="next" aria-label="Próximo">→</button></div></div>
  <div class="gal" id="gal"></div>
 </div></section>
 
 <section class="cta"><div class="wrap">
  <img class="lg" src="img/logo-branca.png" alt="">
- <h2>Vamos planejar o seu espaço?</h2>
- <p>Mande uma mensagem com o ambiente que você quer fazer. A gente responde com os próximos passos e o orçamento.</p>
+ <h2>Tem um ambiente pra fazer?</h2>
+ <p>Manda uma foto do lugar e a medida aproximada no WhatsApp. A gente responde com o orçamento.</p>
  <a class="btn w" href="https://wa.me/5519999507538?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20um%20or%C3%A7amento" target="_blank" rel="noopener">Chamar no WhatsApp · (19) 99950-7538</a>
 </div></section>
 </main>
@@ -199,8 +195,8 @@ footer a:hover{color:#fff}
 <footer><div class="wrap">
  <div><img src="img/logo-branca.png" alt="MK Ambientes Planejados" style="width:120px"></div>
  <div><b>Onde estamos</b>Av. Marcus Matiussi Curcio de Souza, 803<br>Parque Bella Ville, Hortolândia/SP<br>CEP 13183-878<br><a href="https://www.google.com/maps/search/?api=1&query=Av.+Marcus+Matiussi+Curcio+de+Souza,+803,+Hortol%C3%A2ndia" target="_blank" rel="noopener">Ver no mapa →</a></div>
- <div><b>Fale com a gente</b><a href="https://wa.me/5519999507538" target="_blank" rel="noopener">WhatsApp (19) 99950-7538</a><br><a href="https://www.instagram.com/planejados.mk/" target="_blank" rel="noopener">Instagram @planejados.mk</a><br>Facebook: MK Ambientes Planejados</div>
- <div><b>Equipe</b><a href="crm.html">Acesso ao sistema →</a><br><small>© MK Ambientes Planejados</small></div>
+ <div><b>Fale com a gente</b><a href="https://wa.me/5519999507538" target="_blank" rel="noopener">WhatsApp (19) 99950-7538</a><br><a href="https://www.instagram.com/planejados.mk/" target="_blank" rel="noopener">Instagram @planejados.mk</a><br>Facebook: MK Ambientes Planejados<br><small>© MK Ambientes Planejados</small></div>
+ 
 </div></footer>
 <a class="zap" href="https://wa.me/5519999507538?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20um%20or%C3%A7amento" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.2.6.4.1.1.1.7-.1 1.3z"/></svg></a>
 <script>
