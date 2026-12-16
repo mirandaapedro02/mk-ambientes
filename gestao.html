@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nhbp8Ma7z5pTLMq5n55RFia72B1+Ktyh1qTvK5swC70='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Zl86ye56bSj0roim9j/YW9bD2yGcdx9oh2MHNcgfCF0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob: https://gtwxkyudwrmmynelifcc.supabase.co; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MK · Gestão</title>
@@ -340,8 +340,14 @@ const ECURTO={orcamento:'Orçamento',apresentacao:'Apresentação',producao:'Pro
 const OST={aguardando:'Aguardando aprovação',aprovado:'Aprovado',recusado:'Recusado'};
 const PAGS=['Pix','Dinheiro','Cartão de crédito','Cartão de débito','Boleto','Transferência'];
 
+/* ---------- nuvem (Supabase). Vazio = versão de teste, tudo fica no aparelho ---------- */
+const NUVEM={url:'https://gtwxkyudwrmmynelifcc.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd0d3hreXVkd3JtbXluZWxpZmNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzU4NzIsImV4cCI6MjExMjk1MTg3Mn0.oHDrOxL0ttE7GsrAUsrwwZhB7h0Mu-WqKTGuF_SPhhI'};
+const NV=!!NUVEM.url;
+const DOM='@mk.gestao';
 /* ---------- dados ---------- */
 const KEY='mk-gestao-v1';
+const CK=NV?KEY+'-nv':KEY;
+let nvOk=false;
 let S;
 const CONTRATO=`CONTRATO DE FABRICAÇÃO E MONTAGEM DE MÓVEIS PLANEJADOS
 
@@ -409,9 +415,9 @@ function seed(){
 }
 const DIFS=[{t:'Medida no local',d:'a gente vai até a sua casa medir antes de produzir'},{t:'Você escolhe o acabamento',d:'MDF liso, texturizado ou amadeirado'},{t:'Feito e montado por nós',d:'da produção à instalação, com a nossa equipe'}];
 let falhou=false;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));if(falhou){falhou=false;render()}}catch(e){falhou=true;toast('Não deu para salvar neste aparelho');const b=$('#falha');if(!b)render()}};
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||S.v!==1){seed();save()}
+const save=()=>{if(nvOk)nvAgenda();try{localStorage.setItem(CK,JSON.stringify(S));if(falhou){falhou=false;render()}}catch(e){falhou=true;toast('Não deu para salvar neste aparelho');const b=$('#falha');if(!b)render()}};
+try{S=JSON.parse(localStorage.getItem(CK))}catch(e){}
+if(!S||S.v!==1){seed();if(NV){S.users=[];['clientes','obras','orcs','fin','fotos'].forEach(k=>S[k]=[]);S.env={}}save()}
 if(!S.cfg.difs)S.cfg.difs=DIFS.map(x=>({...x}));
 if(S.cfg.contrato.includes('CONTRATANTE: {cliente}, telefone')&&!S.cfg.contrato.includes('{cpf_cliente}'))S.cfg.contrato=S.cfg.contrato.replace('CONTRATANTE: {cliente}, telefone','CONTRATANTE: {cliente}, CPF/CNPJ {cpf_cliente}, telefone');
 if(S.clientes.some(c=>c.id==='c6'&&c.pj===undefined&&/sorveteria/i.test(c.nome)))S.clientes.find(c=>c.id==='c6').pj=true;
@@ -422,9 +428,77 @@ const IDB=(()=>{let db;const open=()=>db||(db=new Promise((ok,er)=>{const r=inde
  const tx=async(m,fn)=>{const d=await open();return new Promise((ok,er)=>{const t=d.transaction('fotos',m);const r=fn(t.objectStore('fotos'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>er(t.error)})};
  return{put:(k,v)=>tx('readwrite',s=>s.put(v,k)),get:k=>tx('readonly',s=>s.get(k)),del:k=>tx('readwrite',s=>s.delete(k))}})();
 const URLS={};
-const fotoSrc=async f=>{if(f.src)return f.src;if(URLS[f.id])return URLS[f.id];const b=await IDB.get(f.id).catch(()=>null);return b?(URLS[f.id]=URL.createObjectURL(b)):''};
+const fotoBlob=async id=>{let b=await IDB.get(id).catch(()=>null);if(!b&&NV&&ses){try{const r=await sb('/storage/v1/object/authenticated/fotos/'+id+'.jpg');b=await r.blob();IDB.put(id,b).catch(()=>{})}catch(e){b=null}}return b};
+const fotoSrc=async f=>{if(f.src)return f.src;if(URLS[f.id])return URLS[f.id];const b=await fotoBlob(f.id);return b?(URLS[f.id]=URL.createObjectURL(b)):''};
 const hidratar=()=>$$('img[data-foto]').forEach(async im=>{const f=S.fotos.find(x=>x.id===im.dataset.foto);if(f){const s=await fotoSrc(f);if(s)im.src=s}});
 const comprimir=async file=>{const bm=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',.82))};
+
+/* ---------- sincronização com a nuvem ----------
+   Cada cliente, obra, orçamento, lançamento e foto é uma linha no Supabase.
+   Ao salvar, sobe só o que mudou; a cada 15 s desce o que os outros mudaram.
+   Sem internet, fica guardado no aparelho e sobe quando a conexão volta. */
+const SES=KEY+'-ses',BASE=KEY+'-base',SUBIR=KEY+'-subir',DESDE=KEY+'-desde';
+const ler=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const grava=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let ses=NV?ler(SES,null):null,base=ler(BASE,{}),desde=ler(DESDE,''),subir=ler(SUBIR,[]);
+const nv={rodando:false,deNovo:false,off:false,pend:0,sujo:false,t:null};
+const COLS=['clientes','obras','orcs','fin','fotos'];
+const podeVer=c=>!!me&&(me.papel!=='equipe'||['clientes','obras','fotos','cfg'].includes(c));
+const podeMex=c=>!!me&&(me.papel!=='equipe'||['obras','fotos'].includes(c));
+const cj=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,y)=>(o[y]=x[y],o),{}):x);
+const auth=async(tipo,corpo)=>{const r=await fetch(NUVEM.url+'/auth/v1/token?grant_type='+tipo,{method:'POST',headers:{apikey:NUVEM.key,'Content-Type':'application/json'},body:JSON.stringify(corpo)});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error_description||j.msg||'auth');e.status=r.status;throw e}
+ ses={...(ses||{}),access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000,uid:j.user.id};grava(SES,ses);return j};
+let renovando=null;
+const tok=async()=>{if(!ses)throw new Error('sem sessão');if(Date.now()<ses.exp)return ses.access_token;
+ if(!renovando)renovando=auth('refresh_token',{refresh_token:ses.refresh_token}).catch(e=>{if(e.status>=400&&e.status<500)sessaoCaiu();throw e}).finally(()=>{renovando=null});await renovando;return ses.access_token};
+const sb=async(p,o={})=>{const t=await tok();const json=o.body&&!(o.body instanceof Blob);const r=await fetch(NUVEM.url+p,{...o,headers:{apikey:NUVEM.key,Authorization:'Bearer '+t,...(json?{'Content-Type':'application/json'}:{}),...(o.headers||{})}});
+ if(!r.ok){const tx=await r.text().catch(()=>'');const e=new Error(tx||r.statusText);e.status=r.status;throw e}return r};
+const limpaLocal=()=>{base={};desde='';subir=[];grava(BASE,null);grava(DESDE,null);grava(SUBIR,null);try{localStorage.removeItem(CK)}catch(e){}};
+const sessaoCaiu=()=>{ses=null;grava(SES,null);me=null;nvOk=false;render();toast('Seu acesso saiu. Entre de novo.')};
+const plano=()=>{const m={};for(const c of COLS)if(podeVer(c))for(const x of S[c])m[c+'/'+x.id]=cj(x);if(podeVer('cfg'))m['cfg/main']=cj(S.cfg);if(podeVer('env'))for(const k of Object.keys(S.env))if(S.env[k])m['env/'+k]='true';return m};
+const parte=k=>{const i=k.indexOf('/');return[k.slice(0,i),k.slice(i+1)]};
+const poe=(c,id,d)=>{if(c==='cfg'){S.cfg=d;if(!S.cfg.difs)S.cfg.difs=DIFS.map(x=>({...x}));return}if(c==='env'){S.env[id]=true;return}const a=S[c];const i=a.findIndex(x=>x.id===id);if(i<0)a.push(d);else{const o=a[i];Object.keys(o).forEach(y=>delete o[y]);Object.assign(o,d)}};
+const tira=(c,id)=>{if(c==='env'){delete S.env[id];return}if(c==='cfg')return;const i=S[c].findIndex(x=>x.id===id);if(i>=0)S[c].splice(i,1)};
+const nvAgenda=()=>{if(!NV)return;clearTimeout(nv.t);nv.t=setTimeout(()=>nvSync(),500)};
+const nvFoto=id=>{if(!NV)return;subir.push(id);grava(SUBIR,subir)};
+const nvFotoDel=id=>{if(!NV)return;subir=subir.filter(x=>x!==id);grava(SUBIR,subir);if(ses)sb('/storage/v1/object/fotos',{method:'DELETE',body:JSON.stringify({prefixes:[id+'.jpg']})}).catch(()=>{})};
+async function nvSobe(){
+ for(const id of [...subir]){const b=await IDB.get(id).catch(()=>null);
+  if(b){try{await sb('/storage/v1/object/fotos/'+id+'.jpg',{method:'POST',headers:{'Content-Type':b.type||'image/jpeg'},body:b})}catch(e){if(!(e.status===409||/Duplicate|already exists/i.test(e.message)))throw e}}
+  subir=subir.filter(x=>x!==id);grava(SUBIR,subir)}
+ const cur=plano(),rows=[];
+ for(const [k,v] of Object.entries(cur))if(base[k]!==v){const [c,id]=parte(k);if(podeMex(c))rows.push({colecao:c,id,dados:JSON.parse(v),apagado:false})}
+ for(const k of Object.keys(base))if(!(k in cur)){const [c,id]=parte(k);if(podeMex(c))rows.push({colecao:c,id,dados:null,apagado:true})}
+ for(let i=0;i<rows.length;i+=400){const lote=rows.slice(i,i+400);
+  await sb('/rest/v1/registros?on_conflict=colecao,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(lote)});
+  for(const r of lote){const k=r.colecao+'/'+r.id;if(r.apagado)delete base[k];else base[k]=cur[k]}grava(BASE,base)}}
+async function nvDesce(forca){
+ let mudou=false,ult=desde,cfgVeio=false;const agora=plano();
+ for(let pg=0;pg<200;pg++){let u='/rest/v1/registros?select=colecao,id,dados,apagado,atualizado&order=atualizado.asc&limit=1000';if(ult)u+='&atualizado=gt.'+encodeURIComponent(ult);
+  const rs=await (await sb(u)).json();
+  for(const r of rs){const k=r.colecao+'/'+r.id;if(r.colecao==='cfg')cfgVeio=true;
+   if(!forca&&agora[k]!==base[k])continue; /* mudança daqui ainda não subiu: a daqui vale */
+   if(r.apagado){if(k in base||agora[k]!==undefined){tira(r.colecao,r.id);delete base[k];mudou=true}continue}
+   const v=cj(r.dados);if(base[k]===v&&agora[k]===v)continue;poe(r.colecao,r.id,r.dados);base[k]=v;mudou=true}
+  if(rs.length)ult=rs[rs.length-1].atualizado;if(rs.length<1000)break}
+ /* volta 10 s na próxima busca, para não perder o que outro aparelho gravou no mesmo instante */
+ if(ult){const t=Date.parse(String(ult).replace(/(\.\d{3})\d+/,'$1'));desde=isNaN(t)?ult:new Date(t-10000).toISOString()}
+ grava(BASE,base);grava(DESDE,desde);
+ if(forca&&!cfgVeio)delete base['cfg/main'];
+ if(mudou){try{localStorage.setItem(CK,JSON.stringify(S))}catch(e){}}return mudou}
+async function nvSync(cheio){
+ if(!NV||!ses||!me)return;if(nv.rodando){nv.deNovo=true;return}nv.rodando=true;const off0=nv.off;let mudou=false;
+ try{if(Date.now()-(nv.pf||0)>300000){const [p]=await (await sb('/rest/v1/perfis?select=id,login,nome,papel,ativo&id=eq.'+ses.uid)).json();nv.pf=Date.now();if(!p||!p.ativo){nv.rodando=false;sessaoCaiu();return}if(p.papel!==me.papel||p.nome!==me.nome){me=p;ses.perfil=p;grava(SES,ses);mudou=true}}
+  if(cheio){mudou=(await nvDesce(true))||mudou;await nvSobe()}else{await nvSobe();mudou=(await nvDesce(false))||mudou}nv.off=false}
+ catch(e){if(e.status===401||e.status===403){if(e.status===401)sessaoCaiu()}nv.off=!navigator.onLine||!e.status||e.status>=500;if(e.status&&e.status<500&&e.status!==401)console.warn('nuvem',e.status,e.message)}
+ finally{nv.rodando=false}
+ if(mudou||off0!==nv.off){if(ocupado())nv.sujo=true;else render()}
+ if(nv.deNovo){nv.deNovo=false;nvSync()}}
+const ocupado=()=>{const a=document.activeElement;return $('#ov').classList.contains('on')||$('#doc').classList.contains('on')||location.hash.startsWith('#orc/')||!!(a&&a.closest&&a.closest('form')&&a.matches('input,textarea,select'))};
+const carregaUsers=async()=>{if(!gestor()){S.users=[me];return}try{S.users=await (await sb('/rest/v1/perfis?select=id,login,nome,papel,ativo&order=nome')).json()}catch(e){}};
+async function nvEntrou(){limpaLocal();S.env={};COLS.forEach(c=>S[c]=[]);await carregaUsers();nvOk=true;await nvSync(true)}
+if(NV){setInterval(()=>{if(document.visibilityState==='visible')nvSync()},15000);setInterval(()=>{if(nv.sujo&&!ocupado()){nv.sujo=false;render()}},2000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')nvSync()});addEventListener('online',()=>nvSync())}
 
 /* ---------- consultas ---------- */
 let me=null;
@@ -447,7 +521,7 @@ const VIEWS={},DET={};
 const pill=e=>`<span class="pill e-${e}">${ECURTO[e]}</span>`;
 const linhaObra=o=>{const c=cli(o.clienteId);return`<a class="row" href="#obra/${o.id}"><div><b>${esc(c.nome)}</b><small>${esc(o.ambiente)}</small></div><small>${esc(bairro(c.end))}</small><div>${pill(o.etapa)}</div><div style="font-size:14px">${prazo(o)}</div><span class="go">›</span></a>`};
 
-const avisoLocal=()=>falhou?`<div class="aviso" id="falha" style="border-color:var(--bad)"><span><b>A última alteração não foi salva:</b> a memória deste aparelho encheu. Baixe o backup e apague fotos antigas.</span>${gestor()?'<button class="btn s" data-a="backup">Baixar backup</button>':''}</div>`:gestor()?`<div class="aviso"><span><b>Versão de teste:</b> os dados ficam só neste aparelho. ${S.cfg.backup?'Último backup em '+fd(S.cfg.backup)+'.':'Ainda sem backup.'}</span><button class="btn s" data-a="backup">Baixar backup</button></div>`:'<div class="aviso"><span><b>Versão de teste:</b> as fotos que você tirar ficam só neste aparelho.</span></div>';
+const avisoLocal=()=>NV?(nv.off?'<div class="aviso"><span><b>Sem internet:</b> o que você mudar fica guardado neste aparelho e sobe quando a conexão voltar.</span></div>':''):falhou?`<div class="aviso" id="falha" style="border-color:var(--bad)"><span><b>A última alteração não foi salva:</b> a memória deste aparelho encheu. Baixe o backup e apague fotos antigas.</span>${gestor()?'<button class="btn s" data-a="backup">Baixar backup</button>':''}</div>`:gestor()?`<div class="aviso"><span><b>Versão de teste:</b> os dados ficam só neste aparelho. ${S.cfg.backup?'Último backup em '+fd(S.cfg.backup)+'.':'Ainda sem backup.'}</span><button class="btn s" data-a="backup">Baixar backup</button></div>`:'<div class="aviso"><span><b>Versão de teste:</b> as fotos que você tirar ficam só neste aparelho.</span></div>';
 VIEWS.obras=()=>{
  const base=S.obras.filter(o=>o.etapa!=='perdido');
  const cnt=k=>base.filter(o=>k==='todas'?o.etapa!=='entregue':o.etapa===k).length;
@@ -775,7 +849,7 @@ function docContrato(o){
 /* ---------- ações ---------- */
 const go=h=>{location.hash=h};
 const A={
- sair:()=>{me=null;sessionStorage.removeItem(KEY+'-me');location.hash='';render()},
+ sair:async()=>{if(NV){await nvSync();const t=ses&&ses.access_token;if(t)fetch(NUVEM.url+'/auth/v1/logout',{method:'POST',headers:{apikey:NUVEM.key,Authorization:'Bearer '+t}}).catch(()=>{});ses=null;grava(SES,null);nvOk=false;limpaLocal()}me=null;sessionStorage.removeItem(KEY+'-me');location.hash='';render()},
  fechar,
  ok:()=>{const f=pend;pend=null;fechar();f&&f()},
  et:id=>{st.et=id;render()},
@@ -800,13 +874,13 @@ const A={
  cliNovo:id=>{st.cliDe=id||'';modal(cliForm(null))},
  cliEd:id=>modal(cliForm(S.clientes.find(c=>c.id===id))),
  cliDel:id=>ask('Apagar este cliente?','O cadastro e as fotos dele saem deste aparelho. Não dá para desfazer.',()=>A.cliDelOk(id),'Apagar'),
- cliDelOk:id=>{S.clientes=S.clientes.filter(c=>c.id!==id);S.fotos.filter(f=>f.clienteId===id).forEach(f=>IDB.del(f.id).catch(()=>{}));S.fotos=S.fotos.filter(f=>f.clienteId!==id);save();fechar();go('#clientes');toast('Cliente apagado')},
+ cliDelOk:id=>{S.clientes=S.clientes.filter(c=>c.id!==id);S.fotos.filter(f=>f.clienteId===id).forEach(f=>{IDB.del(f.id).catch(()=>{});nvFotoDel(f.id)});S.fotos=S.fotos.filter(f=>f.clienteId!==id);save();fechar();go('#clientes');toast('Cliente apagado')},
  foto:id=>{st.fotoCli=id;$('#arq').value='';$('#arq').click()},
  verFoto:id=>{st.fv={id,add:false,pt:null};fotoModal()},
  mkModo:()=>{st.fv.add=!st.fv.add;fotoModal()},
  mkCancel:()=>{st.fv.pt=null;st.fv.add=false;fotoModal()},
  mkDel:i=>{const f=S.fotos.find(x=>x.id===st.fv.id);const [m]=f.marcas.splice(+i,1);save();fotoModal();render();toast('Medida tirada',()=>{f.marcas.splice(+i,0,m);save();render();if($('#ov').classList.contains('on'))fotoModal()})},
- fotoDel:id=>{ask('Apagar esta foto?','A foto sai da pasta do cliente.',()=>{S.fotos=S.fotos.filter(f=>f.id!==id);IDB.del(id).catch(()=>{});save();render();toast('Foto apagada')},'Apagar')},
+ fotoDel:id=>{ask('Apagar esta foto?','A foto sai da pasta do cliente.',()=>{S.fotos=S.fotos.filter(f=>f.id!==id);IDB.del(id).catch(()=>{});nvFotoDel(id);save();render();toast('Foto apagada')},'Apagar')},
  itAdd:()=>{const o=orcAtual();lerOrc(o,new FormData($('form[data-f=orc]')));o.itens.push({amb:'',desc:'',qtd:1,val:''});render();const a=$$('input[name=amb]');a.length&&a[a.length-1].focus()},
  itDel:i=>{const o=orcAtual();lerOrc(o,new FormData($('form[data-f=orc]')));o.itens.splice(+i,1);render()},
  mandar:id=>{const o=S.orcs.find(x=>x.id===id);if(!cli(o.clienteId).tel)toast('Esse cliente está sem WhatsApp no cadastro');docProposta(o,true)},
@@ -847,17 +921,24 @@ const A={
   <div class="acts"><button class="btn p" type="submit">Lançar</button></div></form>`),
  env:id=>{S.env[id]=true;save();setTimeout(render,300)},
  envDes:id=>{delete S.env[id];save();render()},
- backup:async()=>{toast('Preparando o backup...');const fotos={};for(const f of S.fotos){if(f.src)continue;const b=await IDB.get(f.id).catch(()=>null);if(b)fotos[f.id]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)})}
+ backup:async()=>{toast('Preparando o backup...');const fotos={};for(const f of S.fotos){if(f.src)continue;const b=await fotoBlob(f.id);if(b)fotos[f.id]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)})}
   S.cfg.backup=TODAY;save();const blob=new Blob([JSON.stringify({mk:1,quando:new Date().toISOString(),S,fotos})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mk-backup-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);render();toast('Backup baixado. Guarde o arquivo no Drive ou no WhatsApp.')},
  restaurar:()=>{$('#bkp').value='';$('#bkp').click()},
  senha:id=>{const u=S.users.find(x=>x.id===id);modal(`<h2>Senha de ${esc(u.nome)}</h2><form data-f="senha" data-id="${u.id}"><label class="f">Nova senha<input type="text" name="s" minlength="4" required autocomplete="new-password"></label><div class="acts"><button class="btn p" type="submit">Trocar</button></div></form>`)},
- bloq:id=>{const u=S.users.find(x=>x.id===id);u.ativo=!u.ativo;save();render()}
+ bloq:async id=>{const u=S.users.find(x=>x.id===id);if(NV){try{await sb('/rest/v1/rpc/bloquear',{method:'POST',body:JSON.stringify({alvo:u.id,liberar:!u.ativo})});await carregaUsers();render();toast(u.ativo?'Acesso bloqueado':'Acesso liberado')}catch(e){toast('Não deu para mudar. Confira a internet.')}return}u.ativo=!u.ativo;save();render()}
 };
 const orcAtual=()=>{const id=location.hash.slice(1).split('?')[0].split('/')[1];return id==='novo'?st.rasc:S.orcs.find(x=>x.id===id)};
 
 /* ---------- formulários ---------- */
 const F={
- login:async fd=>{const l=norm(fd.get('login')).replace(/\s+/g,'');const u=S.users.find(x=>x.login===l);const e=$('#lerr');
+ login:async fd=>{const l=norm(fd.get('login')).replace(/\s+/g,'');const e=$('#lerr');
+  if(NV){const b=$('form[data-f=login] button');b.disabled=true;e.textContent='';const erro=m=>{b.disabled=false;e.textContent=m};
+   try{await auth('password',{email:l+DOM,password:String(fd.get('senha')||'')})}catch(x){return erro(x.status===400?'Login ou senha não conferem.':'Sem conexão com o servidor. Confira a internet.')}
+   try{const [p]=await (await sb('/rest/v1/perfis?select=id,login,nome,papel,ativo&id=eq.'+ses.uid)).json();
+    if(!p||!p.ativo){ses=null;grava(SES,null);return erro(p?'Esse acesso está bloqueado.':'Esse login ainda não foi liberado.')}
+    me=p;ses.perfil=p;grava(SES,ses);nv.pf=Date.now();await nvEntrou()}catch(x){return erro('Não deu para carregar os dados. Tente de novo.')}
+   location.hash='';render();return}
+  const u=S.users.find(x=>x.login===l);
   if(!u||!u.ativo){e.textContent=u?'Esse acesso está bloqueado.':'Login ou senha não conferem.';return}
   const h=await hashSenha(u.id,String(fd.get('senha')||''));if(h!==u.h){e.textContent='Login ou senha não conferem.';return}
   me=u;try{sessionStorage.setItem(KEY+'-me',u.id)}catch(x){}location.hash='';render()},
@@ -880,7 +961,7 @@ const F={
   o.status='aprovado';const b=S.obras.find(x=>x.id===o.obraId);if(b){b.valor=t;if(b.etapa==='orcamento')b.etapa='apresentacao'}save();fechar();render();toast('Aprovado. Parcelas lançadas no financeiro')},
  fin:fd=>{const rep=Math.min(24,Math.max(1,Math.round(num(fd.get('rep'))||1)));for(let i=0;i<rep;i++)S.fin.push({id:uid(),tipo:fd.get('tipo'),desc:String(fd.get('desc')).trim()+(rep>1?` (${i+1}/${rep})`:''),valor:num(fd.get('valor')),venc:addM(fd.get('venc'),i),pago:i===0&&!!fd.get('pago'),clienteId:fd.get('cli')||''});st.fm=String(fd.get('venc')).slice(0,7);save();fechar();render();toast('Lançado')},
  cfg:fd=>{const c=S.cfg;['empresa','tel','end','cidade','insta','sobre','missao','visao','valores','frase','contrato'].forEach(k=>c[k]=String(fd.get(k)||'').trim());c.difs=[0,1,2].map(i=>({t:String(fd.get('dif_t'+i)||'').trim(),d:String(fd.get('dif_d'+i)||'').trim()}));c.validade=num(fd.get('validade'));c.pagamento=fd.getAll('pag');Object.keys(c.msgs).forEach(k=>c.msgs[k]=String(fd.get('msg_'+k)||'').trim());save();render();toast('Ajustes salvos')},
- senha:async(fd,f)=>{const u=S.users.find(x=>x.id===f.dataset.id);const s=String(fd.get('s')||'');if(s.length<4){toast('Use pelo menos 4 caracteres');return}u.h=await hashSenha(u.id,s);save();fechar();toast('Senha trocada')},
+ senha:async(fd,f)=>{const u=S.users.find(x=>x.id===f.dataset.id);const s=String(fd.get('s')||'');if(s.length<4){toast('Use pelo menos 4 caracteres');return}if(NV){try{await sb('/rest/v1/rpc/trocar_senha',{method:'POST',body:JSON.stringify({alvo:u.id,senha:s})});fechar();toast('Senha trocada')}catch(e){toast('Não deu para trocar. Confira a internet.')}return}u.h=await hashSenha(u.id,s);save();fechar();toast('Senha trocada')},
  mk:fd=>{const f=S.fotos.find(x=>x.id===st.fv.id);const t=String(fd.get('t')||'').trim();if(t&&st.fv.pt)f.marcas.push({...st.fv.pt,t});st.fv.pt=null;st.fv.add=false;save();fotoModal();render()},
  leg:fd=>{const f=S.fotos.find(x=>x.id===st.fv.id);f.legenda=String(fd.get('leg')||'').trim();save();fotoModal();render();toast('Legenda salva')},
  pad:fd=>{if(!padFn)return;if(!padFn.ok()){toast('Faça a assinatura no quadro');return}const nome=String(fd.get('nome')||'').trim();if(fd.has('nome')&&!nome){toast('Escreva o nome de quem assina');return}const fn=padFn.fn,img=padFn.img();padFn=null;fechar();fn(img,nome)}
@@ -905,16 +986,17 @@ document.addEventListener('input',e=>{const id=e.target.id;if(['q','cq','oq'].in
 document.addEventListener('change',e=>{if(e.target.id==='ord'){st.ord=e.target.value;render()}if(e.target.id==='fe'){st.fe=e.target.value;render()}if(e.target.closest('form[data-f=orc]'))autoOrc()});
 const b64blob=u=>{const [h,d]=u.split(',');const bin=atob(d);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg'})};
 $('#bkp').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;let d;try{d=JSON.parse(await file.text())}catch(x){toast('Esse arquivo não é um backup da MK');return}if(!d||d.mk!==1||!d.S||d.S.v!==1){toast('Esse arquivo não é um backup da MK');return}
- ask('Restaurar o backup?',`Os dados deste aparelho serão trocados pelos do backup de ${fd(String(d.quando).slice(0,10))}.`,async()=>{for(const [k,u] of Object.entries(d.fotos||{})){try{await IDB.put(k,b64blob(u))}catch(x){}}S=d.S;if(!S.cfg.difs)S.cfg.difs=DIFS.map(x=>({...x}));const u=S.users.find(x=>x.id===me.id);me=u||me;save();render();toast('Backup restaurado')},'Restaurar')});
+ ask('Restaurar o backup?',`${NV?'Os dados de todos os aparelhos':'Os dados deste aparelho'} serão trocados pelos do backup de ${fd(String(d.quando).slice(0,10))}.`,async()=>{for(const [k,u] of Object.entries(d.fotos||{})){try{await IDB.put(k,b64blob(u));nvFoto(k)}catch(x){}}const us=S.users;S=d.S;if(NV)S.users=us;if(!S.cfg.difs)S.cfg.difs=DIFS.map(x=>({...x}));const u=S.users.find(x=>x.id===me.id);me=u||me;save();render();toast('Backup restaurado')},'Restaurar')});
 $('#arq').addEventListener('change',async e=>{const fs=[...e.target.files];if(!fs.length)return;toast('Guardando '+(fs.length>1?fs.length+' fotos':'a foto')+'...');let n=0;
- for(const file of fs){try{const b=await comprimir(file);const id='f'+uid();await IDB.put(id,b);S.fotos.push({id,clienteId:st.fotoCli,legenda:'',marcas:[],t:Date.now()});n++}catch(x){}}
+ for(const file of fs){try{const b=await comprimir(file);const id='f'+uid();await IDB.put(id,b);nvFoto(id);S.fotos.push({id,clienteId:st.fotoCli,legenda:'',marcas:[],t:Date.now()});n++}catch(x){}}
  save();render();toast(n?`${n} foto${n>1?'s':''} na pasta do cliente`:'Não deu para guardar a foto');
  if(n===1){st.fv={id:S.fotos[S.fotos.length-1].id,add:false,pt:null};fotoModal()}});
 window.addEventListener('hashchange',()=>{if(!location.hash.startsWith('#orc/novo'))st.rasc=null;fechar();A.docFechar();render();scrollTo(0,0)});
 window.addEventListener('afterprint',()=>{});
 
 /* ---------- início ---------- */
-try{const id=sessionStorage.getItem(KEY+'-me');const u=S.users.find(x=>x.id===id&&x.ativo);if(u)me=u}catch(e){}
+if(NV){if(ses&&ses.perfil){me=ses.perfil;nvOk=true;carregaUsers().finally(()=>nvSync())}}
+else try{const id=sessionStorage.getItem(KEY+'-me');const u=S.users.find(x=>x.id===id&&x.ativo);if(u)me=u}catch(e){}
 render();
 </script>
 </body>
